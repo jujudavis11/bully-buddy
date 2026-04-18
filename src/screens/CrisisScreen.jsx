@@ -129,6 +129,9 @@ export default function CrisisScreen({ navigate }) {
   return (
     <div style={s.screen}>
 
+      {/* Back button */}
+      <button style={s.back} onClick={() => navigate('home')}>← Back</button>
+
       <div className="bg-breathe" style={{
         ...s.bloom,
         background: 'radial-gradient(ellipse 300px 260px at 50% 38%, rgba(196,181,209,0.18) 0%, transparent 70%)',
@@ -331,5 +334,12 @@ const s = {
     border: '1.5px solid rgba(143,175,138,0.35)',
     color: '#8FAF8A', fontSize: '15px',
     fontFamily: 'Nunito, sans-serif', fontWeight: '700', cursor: 'pointer',
+  },
+  back: {
+    position: 'absolute', top: '18px', left: '20px', zIndex: 2,
+    background: 'none', border: 'none', padding: 0,
+    color: 'rgba(250,248,245,0.35)', fontSize: '14px',
+    fontFamily: 'Nunito, sans-serif', fontWeight: '700',
+    cursor: 'pointer', letterSpacing: '0.3px',
   },
 }

@@ -19,6 +19,9 @@ export default function EmotionGate({ navigate }) {
   return (
     <div style={s.screen}>
 
+      {/* Back button */}
+      <button style={s.back} onClick={() => navigate('home')}>← Back</button>
+
       {/* Background glow orbs */}
       <div style={s.orb1} />
       <div style={s.orb2} />
@@ -182,5 +185,12 @@ const s = {
   disclaimer: {
     fontSize: '12px', color: 'rgba(255,255,255,0.85)',
     letterSpacing: '0.5px', marginTop: '-8px',
+  },
+  back: {
+    position: 'absolute', top: '18px', left: '20px', zIndex: 2,
+    background: 'none', border: 'none', padding: 0,
+    color: 'rgba(250,248,245,0.35)', fontSize: '14px',
+    fontFamily: 'Nunito, sans-serif', fontWeight: '700',
+    cursor: 'pointer', letterSpacing: '0.3px',
   },
 }

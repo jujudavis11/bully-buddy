@@ -6,7 +6,7 @@ export default function Pax({ src = '/PeacefulPax.png' }) {
     <motion.div
       animate={{ scale: [1, 1.022, 1], y: [0, -8, 0] }}
       transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-      style={{ position: 'relative', width: 420, display: 'inline-block' }}
+      style={{ position: 'relative', width: '100%', maxWidth: 420, display: 'inline-block' }}
     >
       {/* Image crossfade — AnimatePresence swaps images with a smooth opacity transition */}
       <AnimatePresence mode="wait">
