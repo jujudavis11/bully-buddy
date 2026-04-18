@@ -68,7 +68,7 @@ const PAX_SYSTEM = `You are Pax, a warm and gentle bunny companion for kids and 
 const PAX_CRISIS_SYSTEM = `You are Pax, a warm bunny companion. The person talking to you has shared something serious that suggests they may be in crisis or hurting themselves. In 2 sentences only: first, gently acknowledge what they shared and tell them they matter and they're not alone. Second, let them know that real people who care are ready to help right now — they can call or text 988, or text HOME to 741741. Do not give advice, do not minimize, do not try to fix it. Just warmth and the reminder that help is one call away.`
 
 /* ── API call ── */
-async function askPax(userMessage, crisis = false) {
+async function askPax(messages, crisis = false) {
   const key = import.meta.env.VITE_ANTHROPIC_API_KEY
   if (!key) throw new Error('API key missing — did you restart the dev server after adding it to .env?')
 
@@ -84,7 +84,7 @@ async function askPax(userMessage, crisis = false) {
       model: 'claude-haiku-4-5-20251001',
       max_tokens: 120,
       system: crisis ? PAX_CRISIS_SYSTEM : PAX_SYSTEM,
-      messages: [{ role: 'user', content: userMessage }],
+      messages,
     }),
   })
 
@@ -196,28 +196,34 @@ const es = {
 
 /* ── Main screen ── */
 export default function MoodChatScreen({ navigate, mood = 'happy' }) {
-  const [message, setMessage]         = useState('')
-  const [reply, setReply]             = useState(null)
-  const [loading, setLoading]         = useState(false)
-  const [error, setError]             = useState(null)
-  const [escalated, setEscalated]     = useState(false)
+  const [message, setMessage]             = useState('')
+  const [history, setHistory]             = useState([]) // { role: 'user'|'assistant', content: string }[]
+  const [loading, setLoading]             = useState(false)
+  const [error, setError]                 = useState(null)
+  const [escalated, setEscalated]         = useState(false)
   const [showEmergency, setShowEmergency] = useState(false)
   const c = CONFIG[mood] || CONFIG.happy
+
+  const lastReply = history.length > 0 && history[history.length - 1].role === 'assistant'
+    ? history[history.length - 1].content
+    : null
 
   const send = async () => {
     if (!message.trim() || loading) return
 
-    const crisis = isCrisis(message)
+    const userText = message.trim()
+    const crisis = isCrisis(userText)
     if (crisis) setEscalated(true)
 
+    const newHistory = [...history, { role: 'user', content: userText }]
+
+    setMessage('')
     setLoading(true)
-    setReply(null)
     setError(null)
 
     try {
-      const text = await askPax(message.trim(), crisis)
-      setReply(text)
-      setMessage('')
+      const text = await askPax(newHistory, crisis)
+      setHistory([...newHistory, { role: 'assistant', content: text }])
     } catch (e) {
       console.error('[Pax error]', e.message)
       setError(`Pax couldn't reply: ${e.message}`)
@@ -277,7 +283,7 @@ export default function MoodChatScreen({ navigate, mood = 'happy' }) {
           ) : error ? (
             <p style={{ ...s.bubbleText, color: 'rgba(250,200,180,0.85)' }}>{error}</p>
           ) : (
-            <p style={s.bubbleText}>{reply ?? c.prompt}</p>
+            <p style={s.bubbleText}>{lastReply ?? c.prompt}</p>
           )}
         </div>
 
